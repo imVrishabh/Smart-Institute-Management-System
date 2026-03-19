@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Institution Management System</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Bottom Nav -->
+        <nav class="main-nav">
+            <div class="nav-brand">
+                <span class="material-symbols-rounded brand-icon"
+                    style="font-variation-settings: 'FILL' 1;">business</span>
+                <span class="brand-text">SmartInst</span>
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item active" data-target="find-location">
+                    <span class="material-symbols-rounded">explore</span>
+                    <span class="nav-text">Find Location</span>
+                </li>
+                <li class="nav-item" data-target="facility">
+                    <span class="material-symbols-rounded">engineering</span>
+                    <span class="nav-text">Facility</span>
+                </li>
+                <li class="nav-item" data-target="analytics">
+                    <span class="material-symbols-rounded">bar_chart</span>
+                    <span class="nav-text">Analytics</span>
+                </li>
+                <li id="btn-login-modal" class="nav-item" style="margin-top: auto;">
+                    <span class="material-symbols-rounded" id="login-icon">lock_person</span>
+                    <span id="login-btn-text" class="nav-text">Management Login</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Login / Signup Modal -->
+        <div id="login-modal" class="modal-overlay hidden">
+            <div class="modal-content window-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 style="color: var(--primary-green-dark); font-size: 1.5rem;">Management Access</h2>
+                    <span id="close-login" class="material-symbols-rounded"
+                        style="cursor: pointer; color: var(--text-secondary);">close</span>
+                </div>
+                <form id="login-form" class="custom-form">
+                    <div class="form-group">
+                        <label>Admin ID</label>
+                        <input type="text" id="adminData" class="custom-input" placeholder="Enter ID (e.g., admin)"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="adminPass" class="custom-input"
+                            placeholder="Enter password (e.g., 1234)" required>
+                    </div>
+                    <button type="submit" class="primary-btn mt-4 full-width">Login</button>
+                    <p style="text-align: center; margin-top: 1rem; color: var(--text-secondary); font-size: 0.85rem;">
+                        Demo Credentials: admin / 1234</p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Booking Modal -->
+        <div id="booking-modal" class="modal-overlay hidden">
+            <div class="modal-content window-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <h2 style="color: var(--primary-green-dark); font-size: 1.5rem;">Book Appointment</h2>
+                    <span id="close-booking" class="material-symbols-rounded"
+                        style="cursor: pointer; color: var(--text-secondary);">close</span>
+                </div>
+                <div id="booking-target"
+                    style="margin-bottom: 1.5rem; font-weight: 600; color: var(--text-primary); font-size: 1.1rem;">
+                </div>
+
+                <form id="booking-form" class="custom-form">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" class="custom-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="time" class="custom-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Documents</label>
+                        <input type="number" id="doc-count" class="custom-input"
+                            placeholder="How many documents are you bringing?" required min="0">
+                        <div id="doc-req-hint"
+                            style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem; padding: 0.5rem; background: var(--primary-green-light); border-radius: 4px;">
+                        </div>
+                    </div>
+                    <button type="submit" class="primary-btn mt-4 full-width" id="btn-submit-booking">Confirm
+                        Booking</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Find Location Section -->
+            <section id="find-location" class="content-section active glass-panel">
+                <header class="section-header">
+                    <h1>Find Location</h1>
+                    <p>Navigate your institution easily</p>
+                </header>
+                <div class="split-layout">
+                    <!-- Left: Navigation Steps -->
+                    <div class="steps-container window-card">
+                        <div class="search-container" id="inst-search-wrapper">
+                            <span class="material-symbols-rounded"
+                                style="position: absolute; left: 14px; top: 12px; color: var(--text-secondary); pointer-events: none;">search</span>
+                            <input type="text" id="inst-search" class="custom-input" placeholder="Search institution..."
+                                style="padding-left: 2.8rem; border-radius: 999px;">
+                            <div id="search-results" class="search-results-dropdown hidden"></div>
+                        </div>
+
+                        <div class="step-progress">
+                            <!-- Progress indicators injected via JS -->
+                        </div>
+                        <div id="step-content">
+                            <!-- Dynamic Step Content -->
+                        </div>
+                    </div>
+
+                    <!-- Right: Map/Result -->
+                    <div class="map-container window-card">
+                        <div id="map-view">
+                            <!-- Result Details -->
+                            <div id="result-card" class="result-card hidden">
+                                <div class="result-header">
+                                    <span class="material-symbols-rounded result-icon"
+                                        style="font-variation-settings: 'FILL' 1;">location_on</span>
+                                    <h2 id="r-name">Name</h2>
+                                </div>
+                                <div class="result-details">
+                                    <div class="detail-item">
+                                        <span class="material-symbols-rounded">apartment</span>
+                                        <span id="r-dept">Department</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="material-symbols-rounded">badge</span>
+                                        <span id="r-role">Role</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="material-symbols-rounded">location_on</span>
+                                        <span id="r-location">Location</span>
+                                    </div>
+                                </div>
+                                <div class="directions-box">
+                                    <h4><span class="material-symbols-rounded">directions_walk</span> Directions</h4>
+                                    <p id="r-directions">Directions go here</p>
+                                </div>
+                                <button class="primary-btn full-width mt-4" id="btn-reset">Start Over</button>
+                            </div>
+
+                            <!-- Map Visualization -->
+                            <div class="map-visualization" id="map-visualization">
+                                <div class="placeholder-map">
+                                    <span class="material-symbols-rounded map-icon-large">map</span>
+                                    <p>Select a destination to view on map</p>
+                                </div>
+                                <!-- Interactive map points will be rendered here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Facility Management Section -->
+            <section id="facility" class="content-section">
+                <header class="section-header">
+                    <h1>Facility Management</h1>
+                    <p>Report and track maintenance issues</p>
+                </header>
+                <div class="split-layout reverse-on-mobile">
+                    <div class="dashboard-container window-card">
+                        <div class="dashboard-header">
+                            <h2>Recent Complaints</h2>
+                            <div class="filter-group">
+                                <select id="complaint-filter" class="custom-select">
+                                    <option value="all">All Issues</option>
+                                    <option value="waste">Waste</option>
+                                    <option value="toilet">Toilet</option>
+                                    <option value="maintenance">Maintenance</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="complaints-list" id="complaints-list">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                    <div class="form-container window-card">
+                        <h2>Report an Issue</h2>
+                        <form id="complaint-form" class="custom-form">
+                            <div class="form-group">
+                                <label>Issue Type</label>
+                                <div class="radio-group row-radio">
+                                    <label class="radio-card">
+                                        <input type="radio" name="issueType" value="waste" required>
+                                        <div class="radio-content">
+                                            <span class="material-symbols-rounded">delete</span>
+                                            <span>Waste</span>
+                                        </div>
+                                    </label>
+                                    <label class="radio-card">
+                                        <input type="radio" name="issueType" value="toilet">
+                                        <div class="radio-content">
+                                            <span class="material-symbols-rounded">wc</span>
+                                            <span>Toilet</span>
+                                        </div>
+                                    </label>
+                                    <label class="radio-card">
+                                        <input type="radio" name="issueType" value="maintenance">
+                                        <div class="radio-content">
+                                            <span class="material-symbols-rounded">build</span>
+                                            <span>Maintenance</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Location</label>
+                                <input type="text" id="issueLocation" class="custom-input"
+                                    placeholder="e.g. 2nd Floor, CS Dept" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea id="issueDesc" class="custom-input" rows="3"
+                                    placeholder="Describe the issue..." required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Photo (Optional)</label>
+                                <label for="issueImage" class="file-upload-wrapper">
+                                    <input type="file" id="issueImage" accept="image/*" class="file-input">
+                                    <div class="file-upload-display">
+                                        <span class="material-symbols-rounded">cloud_upload</span>
+                                        <span>Click to upload image</span>
+                                    </div>
+                                </label>
+                            </div>
+                            <button type="submit" class="primary-btn submit-btn">
+                                <span class="material-symbols-rounded">send</span> Submit Report
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Dashboard Section -->
+            <section id="analytics" class="content-section glass-panel">
+                <header class="section-header">
+                    <h1>Analytics Dashboard</h1>
+                    <p>Overview of institution facility operations</p>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon pending-icon">
+                            <span class="material-symbols-rounded">pending_actions</span>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Pending</h3>
+                            <p id="stat-pending" class="stat-value">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon inprogress-icon">
+                            <span class="material-symbols-rounded">sync</span>
+                        </div>
+                        <div class="stat-info">
+                            <h3>In Progress</h3>
+                            <p id="stat-inprogress" class="stat-value">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon completed-icon">
+                            <span class="material-symbols-rounded"
+                                style="font-variation-settings: 'FILL' 1;">task_alt</span>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Completed</h3>
+                            <p id="stat-completed" class="stat-value">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon total-icon">
+                            <span class="material-symbols-rounded"
+                                style="font-variation-settings: 'FILL' 1;">assignment</span>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total Issues</h3>
+                            <p id="stat-total" class="stat-value">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid split-layout">
+                    <div class="chart-container window-card">
+                        <h3>Issue Distribution</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container window-card">
+                        <h3>Recent Activity Trend</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="frequencyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
